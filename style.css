@@ -514,3 +514,22 @@ h1 {
     padding-right: 17px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#presets {
+  gap: 4px;
+}
+#presets button {
+  font-weight: 550;
+}
+#presets button[aria-pressed="true"] {
+  color: #1858ab;
+  border-color: #9abcea;
+  background: #e7f0fc;
+}
+#presets b {
+  font-weight: 500;
+  margin-left: 7px;
+  font-size: 12px;
+}

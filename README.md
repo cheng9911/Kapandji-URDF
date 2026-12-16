@@ -6,7 +6,7 @@ colorTo: gray
 sdk: static
 app_file: index.html
 pinned: false
-short_description: Inspect robotic thumb opposition, joint trajectories and video.
+short_description: Robotic thumb opposition, joint angles and video
 ---
 
 # Kapandji URDF

@@ -36,9 +36,14 @@
             <select id="hands" aria-label="当前模型"></select
             ><small id="meta"></small>
           </div>
-          <div id="status" role="status">正在浏览器内计算示例动作…</div>
+          <div id="status" role="status">正在载入测评…</div>
         </div>
-        <div class="flex">
+        <div id="presets" class="flex" aria-label="内置测评">
+          <button data-preset="0">Shadow<b></b></button>
+          <button data-preset="1">L20<b></b></button>
+          <button data-preset="2">Open Five</button>
+        </div>
+        <div class="flex" id="search" hidden>
           <button id="mapping">模型映射</button
           ><select id="mode" aria-label="搜索精度">
             <option value="quick">快速搜索</option>
