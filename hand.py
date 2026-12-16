@@ -7,7 +7,7 @@ import mujoco as mj
 import numpy as np
 from scipy.spatial import ConvexHull
 
-from assets import geometry, origin, vec
+from assets import finger_branches, geometry, origin, vec
 
 PROFILES = {
     "171c28116fe6f1e7b885fd5cf046044c4367c7d0b8036ab4743946cc8e619b9a": "L20",
@@ -26,11 +26,13 @@ def unit(v):
 
 class Hand:
     def __init__(self, tree, root, tips):
-        self.paths = tree.mapping(root, tips)
+        paths = tree.mapping(root, tips)
+        self.paths = finger_branches(paths)
+        mapping = tree.suggest()
         self.root = root
         self.name = name = (
             PROFILES.get(tree.sha, "Custom")
-            if root == tree.suggest()["root"] and tips == tree.suggest()["tips"]
+            if root == mapping["root"] and tips == mapping["tips"]
             else "Custom"
         )
         self.prefix = (
@@ -165,13 +167,26 @@ class Hand:
             bounds = (np.array(limits[k]) - off) / w
             self.lo[idx] = max(self.lo[idx], min(bounds))
             self.hi[idx] = min(self.hi[idx], max(bounds))
-        self.fingers = np.array(
-            [self.group[m.body(m.jnt_bodyid[m.joint(k).id]).name] for k in self.free]
-        )
+        joint_links = [m.body(m.jnt_bodyid[i]).name for i in range(len(self.keys))]
+        joint_fingers = np.array([self.group[l] for l in joint_links])
+        self.fingers = joint_fingers[[self.keys.index(k) for k in self.free]]
+        # A shared palm joint or a drive joint on a different finger can still
+        # affect a selected finger through an ancestor or a mimic relationship.
+        self.drives = []
+        for i, path in enumerate(paths):
+            on_finger = [
+                (group == i or l in path)
+                for l, group in zip(joint_links, joint_fingers)
+            ]
+            self.drives.append(np.any(self.A[on_finger] != 0, axis=0))
         if not np.isfinite(self.A).all() or not np.all(self.lo <= self.hi):
             raise ValueError("关节限位冲突")
         self.home = np.clip(np.zeros(len(self.free)), self.lo, self.hi)
         self.fk(self.home)
+
+    def active_joints(self, level):
+        target = max(1, min(level - 2, 4))
+        return np.flatnonzero(self.drives[0] | self.drives[target])
 
     def fk(self, q):
         m, d = self.m, self.d

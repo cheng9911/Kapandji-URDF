@@ -100,3 +100,60 @@ def test_bad_input(tmp_path):
         ).status_code
         == 400
     )
+
+
+def test_shared_palm_branch(tmp_path):
+    import xml.etree.ElementTree as E
+
+    robot = E.parse(EXAMPLE / "open_five.urdf")
+    E.SubElement(robot.getroot(), "link", name="palm_arch")
+    arch = E.SubElement(
+        robot.getroot(), "joint", name="palm_arch_joint", type="revolute"
+    )
+    E.SubElement(arch, "parent", link="palm")
+    E.SubElement(arch, "child", link="palm_arch")
+    E.SubElement(arch, "axis", xyz="0 0 1")
+    E.SubElement(arch, "limit", lower="-0.25", upper="0.25")
+    for finger in ("ring", "little"):
+        robot.find(f"joint[@name='{finger}_spread_joint']/parent").set(
+            "link", "palm_arch"
+        )
+    distal = [
+        "thumb_distal",
+        "index_distal",
+        "middle_distal",
+        "ring_distal",
+        "little_distal",
+    ]
+    for frame, link in zip(("thtip", "fftip", "mftip", "rftip", "lftip"), distal):
+        E.SubElement(robot.getroot(), "link", name=frame)
+        fixed = E.SubElement(
+            robot.getroot(), "joint", name=f"{frame}_joint", type="fixed"
+        )
+        E.SubElement(fixed, "parent", link=link)
+        E.SubElement(fixed, "child", link=frame)
+    index_spread = robot.find("joint[@name='index_spread_joint']")
+    E.SubElement(index_spread, "mimic", joint="little_spread_joint", multiplier="0.5")
+    robot.write(tmp_path / "arch.urdf")
+    tree = Tree(tmp_path, "arch.urdf")
+    mapping = tree.suggest()
+    assert mapping["root"] == "palm"
+    assert mapping["tips"] == distal
+    h = Audit(tree, mapping["root"], mapping["tips"])
+    assert (
+        h.group["palm_arch"] == -1 and h.group["rftip"] == 3 and h.group["lftip"] == 4
+    )
+    index, ring, little = ({h.free[i] for i in h.active_joints(k)} for k in (1, 5, 6))
+    assert {"little_spread_joint", "index_distal_joint"} <= index
+    assert "palm_arch_joint" not in index
+    assert {"ring_distal_joint", "palm_arch_joint"} <= ring
+    assert {"little_distal_joint", "palm_arch_joint"} <= little
+    assert "little_distal_joint" not in ring and "ring_distal_joint" not in little
+    q = h.home.copy()
+    q[h.free.index("palm_arch_joint")] = 0.1
+    q[h.free.index("little_spread_joint")] = 0.2
+    h.fk(q)
+    assert h.d.qpos[h.keys.index("palm_arch_joint")] == pytest.approx(0.1)
+    assert h.d.qpos[h.keys.index("index_spread_joint")] == pytest.approx(0.1)
+    with pytest.raises(ValueError, match="末节"):
+        tree.mapping("palm", [*distal[:-1], "ring_proximal"])

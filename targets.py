@@ -1,6 +1,10 @@
+import json
+from pathlib import Path
+
 from hand import Hand, np, unit
 
 X, Y, Z = np.eye(3)
+SVH_LANDMARK = json.loads(Path(__file__).with_name("svh-landmark.json").read_text())
 
 
 def surface(mesh, p, n):
@@ -132,12 +136,16 @@ class Test(Hand):
 
         idx, lf = chains[1], chains[-1]
         mark(0, idx[max(0, len(idx) - 3)], self.radial, 0.45)
-        mark(
-            1,
-            idx[-2] if len(idx) >= 3 else idx[-1],
-            self.radial,
-            0.50 if len(idx) >= 3 else 0.24,
-        )
+        middle = idx[-2] if len(idx) >= 3 else idx[-1]
+        fraction = 0.50 if len(idx) >= 3 else 0.24
+        if (
+            self.tree.sha in SVH_LANDMARK["urdf_sha256"]
+            and self.root == SVH_LANDMARK["palm"]
+            and middle == SVH_LANDMARK["index_middle"]
+        ):
+            # Use the distal part of the radial surface, still on the middle phalanx.
+            fraction = SVH_LANDMARK["level_1_fraction"]
+        mark(1, middle, self.radial, fraction)
         mark(2, idx[-1], self.radial, 0.65)
         mark(7, lf[-1], self.out, 0.14 if len(lf) >= 3 else 0.48)
         mark(8, lf[-2] if len(lf) >= 3 else lf[-1], self.out, 0.13)

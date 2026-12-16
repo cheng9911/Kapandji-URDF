@@ -1,0 +1,9 @@
+{
+  "urdf_sha256": [
+    "149795d35925f9ddb35a4270407a5dc5f839f3d29f9d929c80484981637c046a",
+    "092d9c3de9a1151c4dc6c5affe582ba9eb4351e95687bd2bc06ecdc7e6427762"
+  ],
+  "palm": "right_hand_e1",
+  "index_middle": "right_hand_p",
+  "level_1_fraction": 0.75
+}

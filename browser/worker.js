@@ -90,7 +90,7 @@ function checker(fk, model) {
   return (active = null) => {
     for (const n of parts) n.box.copy(n.g.boundingBox).applyMatrix4(n.world);
     for (const [a, b] of pairs) {
-      if (active && !active.has(a.group) && !active.has(b.group)) continue;
+      if (active && !active.has(a) && !active.has(b)) continue;
       if (
         a.box.intersectsBox(b.box) &&
         a.g.boundsTree.bvhcast(b.g.boundsTree, transform(a, b), test)
@@ -169,13 +169,15 @@ function solve(model, mode) {
     const activeIds = new Set();
     for (const node of [a, b])
       for (let p = node; p; p = p.parentNode)
-        if (p.i != null) activeIds.add(fk.rules[p.i].index);
+        if (p.i != null && fk.rules[p.i].m !== 0)
+          activeIds.add(fk.rules[p.i].index);
     const active = fk.free.filter((j) => activeIds.has(j.index));
-    const moving = new Set(
-      fk.nodes
-        .filter((n) => n.i != null && activeIds.has(fk.rules[n.i].index))
-        .map((n) => n.group),
-    );
+    const moving = new Set();
+    for (const n of fk.nodes) {
+      const rule = fk.rules[n.i];
+      if (moving.has(n.parentNode) || (rule?.m && activeIds.has(rule.index)))
+        moving.add(n);
+    }
     const proposals = [];
     const u = new T.Vector3(),
       v = new T.Vector3();

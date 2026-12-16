@@ -155,6 +155,9 @@ PATTERNS = [
 ]
 
 
+TIP_FRAMES = ("thtip", "fftip", "mftip", "rftip", "lftip")
+
+
 class Tree:
     def __init__(self, folder, file):
         self.folder = folder
@@ -212,6 +215,31 @@ class Tree:
                 )
             ]
             tips.append(max(names, key=lambda l: len(self.chains[l]), default=""))
+        # Some hands name only the fixed tip frames. Use the closest visible
+        # ancestor of each frame if the branch names do not identify five tips.
+        if not all(tips) or len(set(tips)) != 5:
+            by_name = {link.casefold(): link for link in self.links}
+            marked = [
+                next(
+                    (
+                        l
+                        for l in reversed(self.chains.get(by_name.get(frame), []))
+                        if l in self.visible
+                    ),
+                    "",
+                )
+                for frame in TIP_FRAMES
+            ]
+            if all(marked) and len(set(marked)) == 5:
+                common = set.intersection(*(set(self.chains[l][:-1]) for l in marked))
+                if common:
+                    palm = max(common, key=lambda l: len(self.chains[l]))
+                    try:
+                        self.mapping(palm, marked)
+                    except ValueError:
+                        pass
+                    else:
+                        root, tips = palm, marked
         return dict(
             root=root,
             tips=tips,
@@ -226,6 +254,23 @@ class Tree:
         ):
             raise ValueError("请指定掌部基座及五个有几何的末节连杆")
         paths = [self.chains[l][self.chains[l].index(root) + 1 :] for l in tips]
-        if len(set(p[0] for p in paths)) != 5:
-            raise ValueError("掌部基座应分出五个独立分支，请检查掌部和手指顺序")
+        if any(
+            p[-1] in other
+            for i, p in enumerate(paths)
+            for j, other in enumerate(paths)
+            if i != j
+        ):
+            raise ValueError("五指末节应各自位于不同分支")
         return paths
+
+
+def finger_branches(paths):
+    """Return the first exclusive link on each path below a shared ancestor."""
+    owners = {}
+    for path in paths:
+        for link in path:
+            owners[link] = owners.get(link, 0) + 1
+    return [
+        path[next(i for i, link in enumerate(path) if owners[link] == 1) :]
+        for path in paths
+    ]

@@ -1,4 +1,5 @@
 import * as T from "three";
+import svhLandmark from "../svh-landmark.json";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
@@ -88,6 +89,12 @@ const patterns = [
   /ring|^rf|_rf/i,
   /little|pinky|pinkie|small|^lf|_lf/i,
 ];
+const tipFrames = ["thtip", "fftip", "mftip", "rftip", "lftip"];
+const distinctTips = (paths) =>
+  paths.every((p, i) =>
+    paths.every((other, j) => i === j || !other.includes(p.at(-1))),
+  );
+
 export function inspect(files, file) {
   const doc = new DOMParser().parseFromString(
       text(files.get(file)),
@@ -133,9 +140,9 @@ export function inspect(files, file) {
   }
   const names = [...links.keys()];
   const roots = names.filter((n) => children.get(n).length >= 5);
-  const root =
+  let root =
     roots.find((n) => /palm|hand|base/i.test(n)) || roots[0] || names[0];
-  const tips = patterns.map(
+  let tips = patterns.map(
     (regex) =>
       visible
         .filter((l) => {
@@ -145,6 +152,24 @@ export function inspect(files, file) {
         })
         .sort((a, b) => chain(b).length - chain(a).length)[0] || "",
   );
+  if (tips.some((tip) => !tip) || new Set(tips).size !== 5) {
+    const byName = new Map(names.map((name) => [name.toLowerCase(), name]));
+    const marked = tipFrames.map((frame) =>
+      chain(byName.get(frame))
+        .reverse()
+        .find((link) => visible.includes(link)),
+    );
+    if (marked.every(Boolean)) {
+      const paths = marked.map(chain);
+      const palm = paths[0].findLast((link) =>
+        paths.every((path) => path.slice(0, -1).includes(link)),
+      );
+      if (palm && distinctTips(paths)) {
+        root = palm;
+        tips = marked;
+      }
+    }
+  }
   return {
     links,
     children,
@@ -226,8 +251,15 @@ export async function preview(tree, { root, tips }) {
       fail("请选择掌部下方有几何的末节");
     return c.slice(c.indexOf(root) + 1);
   });
-  const branches = paths.map((p) => p[0]);
-  if (new Set(branches).size !== 5) fail("请为五指选择独立分支");
+  if (paths.length !== 5 || !distinctTips(paths))
+    fail("五指末节应各自位于不同分支");
+  const owners = new Map();
+  for (const path of paths)
+    for (const link of path) owners.set(link, (owners.get(link) || 0) + 1);
+  const fingers = paths.map((path) =>
+    path.slice(path.findIndex((link) => owners.get(link) === 1)),
+  );
+  const branchGroups = new Map(fingers.map((p, i) => [p[0], i]));
   const nodes = [],
     joints = [],
     links = Object.create(null);
@@ -274,12 +306,7 @@ export async function preview(tree, { root, tips }) {
     if (tree.description.visible.includes(name))
       links[name] = await meshParts(tree.links.get(name), tree);
     for (const c of tree.children.get(name))
-      await visit(
-        c.name,
-        name,
-        name === root ? branches.indexOf(c.name) : group,
-        c.j,
-      );
+      await visit(c.name, name, branchGroups.get(c.name) ?? group, c.j);
   }
   await visit(root, null, -1);
   if (!joints.length) fail("掌部下方没有可动关节");
@@ -290,7 +317,7 @@ export async function preview(tree, { root, tips }) {
   const model = { links, nodes, joints, sha, clashes: [], profile: "Custom" };
   const fk = kinematics(model);
   model.home = fk.home;
-  locate(model, paths, root, fk);
+  locate(model, fingers, root, fk);
   return model;
 }
 function locate(model, paths, root, fk) {
@@ -379,11 +406,16 @@ function locate(model, paths, root, fk) {
   const idx = chains[1],
     lf = chains[4];
   mark(0, idx.at(-3) || idx[0], right, 0.45);
+  const middle = idx.length >= 3 ? idx.at(-2) : idx.at(-1);
+  const svh =
+    svhLandmark.urdf_sha256.includes(model.sha) &&
+    root === svhLandmark.palm &&
+    middle === svhLandmark.index_middle;
   mark(
     1,
-    idx.length >= 3 ? idx.at(-2) : idx.at(-1),
+    middle,
     right,
-    idx.length >= 3 ? 0.5 : 0.24,
+    svh ? svhLandmark.level_1_fraction : idx.length >= 3 ? 0.5 : 0.24,
   );
   mark(2, idx.at(-1), right, 0.65);
   mark(7, lf.at(-1), out, lf.length >= 3 ? 0.14 : 0.48);

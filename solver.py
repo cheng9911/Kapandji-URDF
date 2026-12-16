@@ -51,7 +51,7 @@ class Audit(Test):
 def solve(h, k, runs=16):
     a, x, axis, pad = h.thumb
     b, y, n = h.goals[k]
-    active = np.where((h.fingers == 0) | (h.fingers == max(1, min(k - 2, 4))))[0]
+    active = h.active_joints(k)
     lo, hi = h.lo[active], h.hi[active]
     rng = np.random.default_rng(1000 + k)
     j1, j2 = np.empty((2, 3, h.m.nv))
@@ -193,7 +193,7 @@ class Regions:
 
 def refine(h, k, seed=0):
     reg = Regions(h, k)
-    ix = np.where((h.fingers == 0) | (h.fingers == max(1, min(k - 2, 4))))[0]
+    ix = h.active_joints(k)
     q = h.home.copy()
     target = {h.gids[reg.a], h.gids[reg.b]}
 

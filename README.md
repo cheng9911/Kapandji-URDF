@@ -26,6 +26,8 @@ Open the web app in desktop Chrome. No installation or sign-in is required. The 
 | Web app and mirror | A browser worker estimates landmarks from geometry, searches joint angles from multiple starting points, checks triangle intersections at sampled poses and approximates surface gaps. |
 | Local Python app | MuJoCo and FCL check candidate poses and measure gaps. This edition includes calibrated landmarks for three matching right-hand models and supports a persistent model library. |
 
+The tested SCHUNK SVH right-hand model shares a movable palm branch between the ring and little fingers. The two supported URDF hashes in [svh-landmark.json](svh-landmark.json) use a distal landmark on the radial surface of the middle index phalanx for level 1. With that landmark, both editions scored **6/10** in a standard search at **1 mm**. Level 7 was the first miss.
+
 Both editions support 3D playback, live angles, video recording and CSV / JSON downloads. Use the local edition to verify close calls. The solvers can produce different gaps, angles and scores. The report records the solver in `solver`.
 
 In a standard search at **1 mm** tolerance, both editions scored **L20 8/10**, **Inspire 3/10** and **Shadow 8/10** on the specific right-hand URDFs we tested. These results depend on the models and landmarks. The commercial model files are excluded.
@@ -45,7 +47,7 @@ Open [localhost on port 8769](http://127.0.0.1:8769). If the port is busy, appen
 ## Test a hand
 
 1. **Import** (导入 URDF). Select the common parent folder of the URDF and meshes, or a ZIP preserving their relative paths. For primitive geometry, a single URDF works. Select the desired file if the package contains multiple hands. Only use trusted models. A local session stores imported files temporarily and cleans them up on normal server shutdown.
-2. **Map links** (模型映射). Confirm the palm and the five distal links, ordered from thumb to little finger. Choose links with geometry, avoiding empty tip frames. The mapper uses names and tree structure. Each finger needs its own branch below the palm. The wrist and forearm stay fixed.
+2. **Map links** (模型映射). Confirm the palm and the five distal links, ordered from thumb to little finger. Choose links with geometry, avoiding empty tip frames. The mapper uses names and tree structure. Fingers can share a movable palm branch if their distal links diverge. The wrist and forearm stay fixed.
 3. **Preview and adjust** (载入并预览). Rotate and zoom to check each blue target. To correct a point, select the current target or the thumb tip, click **重标触点**, and pick the surface. Run a fresh search after any edits. Switch between loaded hands using the selector at the top left.
 4. **Evaluate** (开始评分). Choose a search mode and run the solver. Change the tolerance to see which levels are sensitive to it. Select a level and scrub the timeline to see angles, limits and mimic sources. Sequential playback returns to the open pose between levels. **录制视频** records the viewport for playback and download. The browser selects the available video format, typically WebM.
 5. **Download the report** (下载评分报告). The JSON includes the URDF hash, link mapping, landmarks, surface gaps, local closest points, and joint angles at the open, intermediate and final poses. Points are in millimetres and angles in radians, ordered by `joints`. Meshes are excluded.
@@ -91,7 +93,7 @@ Quick, standard and deep modes use 6, 15 and 35 starting points, respectively. T
 
 ### Local Python search
 
-- The thumb and target finger move within joint limits and mimic constraints. Other fingers stay at their initial positions. Quick, standard and deep searches use 4, 10 and 24 initial guesses. Standard and deep modes also try differential evolution for difficult targets.
+- The solver activates drives for the thumb and target finger, including those affecting shared ancestors. Joint limits and mimic constraints apply. A coupled drive can also move another finger. Quick, standard and deep searches use 4, 10 and 24 initial guesses. Standard and deep modes also try differential evolution for difficult targets.
 - MuJoCo convex hulls screen poses. FCL measures the nearest gap between triangle patches clipped with inscribed polyhedra of radius 10 mm at the thumb and 8 mm at the target. Two linear path segments are checked at 41 poses in quick mode and 161 in standard or deep mode.
 - Some neighbouring and assembly link pairs are excluded in [hand.py](hand.py) and [solver.py](solver.py). Discrete checks cannot guarantee continuous clearance. The score estimates geometric reach. It does not certify clinical opposition or hardware performance. Pad orientation, active pronation, friction, force, tendon dynamics, acceleration and the controller remain unverified.
 
