@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.taste-skill/
+.codegraph/
+.local/
+node_modules/
