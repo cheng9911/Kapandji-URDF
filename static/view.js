@@ -1,7 +1,9 @@
 const T = window.THREE;
 const vec = (a) => new T.Vector3(...a);
 const decode = (s, Type) =>
-  new Type(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
+  typeof s === "string"
+    ? new Type(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer)
+    : s;
 export function viewport(canvas, pick) {
   const renderer = new T.WebGLRenderer({
     canvas,

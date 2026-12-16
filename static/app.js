@@ -75,6 +75,8 @@ function download(contents, name, type = "application/json") {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function post(path, body, stream = false) {
+  if (window.kapandjiBrowser)
+    return window.kapandjiBrowser.post(path, body, model);
   const form = body instanceof FormData;
   const res = await fetch(path, {
     method: "POST",
@@ -449,6 +451,7 @@ $("#report").onclick = () =>
         sha: model.sha,
         config: data.cfg,
         mode: data.mode || "standard",
+        solver: window.kapandjiBrowser ? "browser" : "python",
         points: model.points,
         joints: model.joints,
         home: model.home,
@@ -664,12 +667,15 @@ for (const ext of ["csv", "json"])
     );
   });
 lock(true);
-fetch("/demo")
-  .then((r) => r.json())
+(window.kapandjiBrowser
+  ? window.kapandjiBrowser.demo()
+  : fetch("/demo").then((r) => r.json())
+)
   .then((item) => {
     if (item.error) throw Error(item.error);
     load(item);
     lock(false);
+    if (window.kapandjiBrowser) return;
     fetch("/library")
       .then((r) => r.json())
       .then((list) =>

@@ -2,6 +2,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/motion.mjs"
+    "test": "node tests/motion.mjs",
+    "pages": "node browser/build.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "three": "0.160.1",
+    "three-mesh-bvh": "0.8.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
   }
 }
