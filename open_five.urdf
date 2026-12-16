@@ -1,0 +1,461 @@
+<robot name="Open Five">
+  <link name="palm">
+    <visual>
+      <origin xyz="0 0 0.043" />
+      <geometry>
+        <box size="0.082 0.026 0.086" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 -0.009" />
+      <geometry>
+        <cylinder length=".018" radius=".028" />
+      </geometry>
+    </visual>
+  </link>
+  <link name="index_spread" />
+  <joint name="index_spread_joint" type="revolute">
+    <parent link="palm" />
+    <child link="index_spread" />
+    <origin xyz="0.0315 0 0.09" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.25" upper="0.25" velocity="2" effort="1" />
+  </joint>
+  <link name="index_proximal">
+    <visual>
+      <origin xyz="0 0 0.0215" />
+      <geometry>
+        <cylinder length="0.043" radius="0.008" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.008" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.043" />
+      <geometry>
+        <sphere radius="0.008" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="index_proximal_joint" type="revolute">
+    <parent link="index_spread" />
+    <child link="index_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="index_middle">
+    <visual>
+      <origin xyz="0 0 0.013" />
+      <geometry>
+        <cylinder length="0.026" radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.026" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="index_middle_joint" type="revolute">
+    <parent link="index_proximal" />
+    <child link="index_middle" />
+    <origin xyz="0 0 0.043" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="index_distal">
+    <visual>
+      <origin xyz="0 0 0.01" />
+      <geometry>
+        <cylinder length="0.02" radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.02" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="index_distal_joint" type="revolute">
+    <parent link="index_middle" />
+    <child link="index_distal" />
+    <origin xyz="0 0 0.026" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="middle_spread" />
+  <joint name="middle_spread_joint" type="revolute">
+    <parent link="palm" />
+    <child link="middle_spread" />
+    <origin xyz="0.0105 0 0.09" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.25" upper="0.25" velocity="2" effort="1" />
+  </joint>
+  <link name="middle_proximal">
+    <visual>
+      <origin xyz="0 0 0.0215" />
+      <geometry>
+        <cylinder length="0.043" radius="0.008" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.008" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.043" />
+      <geometry>
+        <sphere radius="0.008" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="middle_proximal_joint" type="revolute">
+    <parent link="middle_spread" />
+    <child link="middle_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="middle_middle">
+    <visual>
+      <origin xyz="0 0 0.013" />
+      <geometry>
+        <cylinder length="0.026" radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.026" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="middle_middle_joint" type="revolute">
+    <parent link="middle_proximal" />
+    <child link="middle_middle" />
+    <origin xyz="0 0 0.043" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="middle_distal">
+    <visual>
+      <origin xyz="0 0 0.01" />
+      <geometry>
+        <cylinder length="0.02" radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.02" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="middle_distal_joint" type="revolute">
+    <parent link="middle_middle" />
+    <child link="middle_distal" />
+    <origin xyz="0 0 0.026" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="ring_spread" />
+  <joint name="ring_spread_joint" type="revolute">
+    <parent link="palm" />
+    <child link="ring_spread" />
+    <origin xyz="-0.0105 0 0.09" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.25" upper="0.25" velocity="2" effort="1" />
+  </joint>
+  <link name="ring_proximal">
+    <visual>
+      <origin xyz="0 0 0.0215" />
+      <geometry>
+        <cylinder length="0.043" radius="0.008" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.008" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.043" />
+      <geometry>
+        <sphere radius="0.008" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="ring_proximal_joint" type="revolute">
+    <parent link="ring_spread" />
+    <child link="ring_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="ring_middle">
+    <visual>
+      <origin xyz="0 0 0.013" />
+      <geometry>
+        <cylinder length="0.026" radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.026" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="ring_middle_joint" type="revolute">
+    <parent link="ring_proximal" />
+    <child link="ring_middle" />
+    <origin xyz="0 0 0.043" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="ring_distal">
+    <visual>
+      <origin xyz="0 0 0.01" />
+      <geometry>
+        <cylinder length="0.02" radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.02" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="ring_distal_joint" type="revolute">
+    <parent link="ring_middle" />
+    <child link="ring_distal" />
+    <origin xyz="0 0 0.026" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="little_spread" />
+  <joint name="little_spread_joint" type="revolute">
+    <parent link="palm" />
+    <child link="little_spread" />
+    <origin xyz="-0.0315 0 0.09" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.25" upper="0.25" velocity="2" effort="1" />
+  </joint>
+  <link name="little_proximal">
+    <visual>
+      <origin xyz="0 0 0.0175" />
+      <geometry>
+        <cylinder length="0.035" radius="0.008" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.008" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.035" />
+      <geometry>
+        <sphere radius="0.008" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="little_proximal_joint" type="revolute">
+    <parent link="little_spread" />
+    <child link="little_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="little_middle">
+    <visual>
+      <origin xyz="0 0 0.0105" />
+      <geometry>
+        <cylinder length="0.021" radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.021" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="little_middle_joint" type="revolute">
+    <parent link="little_proximal" />
+    <child link="little_middle" />
+    <origin xyz="0 0 0.035" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="little_distal">
+    <visual>
+      <origin xyz="0 0 0.008" />
+      <geometry>
+        <cylinder length="0.016" radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.016" />
+      <geometry>
+        <sphere radius="0.007" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="little_distal_joint" type="revolute">
+    <parent link="little_middle" />
+    <child link="little_distal" />
+    <origin xyz="0 0 0.021" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.55" velocity="2" effort="1" />
+  </joint>
+  <link name="thumb_roll" />
+  <joint name="thumb_roll_joint" type="revolute">
+    <parent link="palm" />
+    <child link="thumb_roll" />
+    <origin xyz=".039 -.014 .025" rpy="-.7854 0 -1.5708" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-1.05" upper="1.05" velocity="2" effort="1" />
+  </joint>
+  <link name="thumb_proximal">
+    <visual>
+      <origin xyz="0 0 0.02" />
+      <geometry>
+        <cylinder length="0.04" radius="0.01" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.04" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="thumb_proximal_joint" type="revolute">
+    <parent link="thumb_roll" />
+    <child link="thumb_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="1.28" velocity="2" effort="1" />
+  </joint>
+  <link name="thumb_middle">
+    <visual>
+      <origin xyz="0 0 0.016" />
+      <geometry>
+        <cylinder length="0.032" radius="0.009" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.009" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.032" />
+      <geometry>
+        <sphere radius="0.009" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="thumb_middle_joint" type="revolute">
+    <parent link="thumb_proximal" />
+    <child link="thumb_middle" />
+    <origin xyz="0 0 .04" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.78" upper="0.78" velocity="2" effort="1" />
+  </joint>
+  <link name="thumb_distal">
+    <visual>
+      <origin xyz="0 0 0.012" />
+      <geometry>
+        <cylinder length="0.024" radius="0.009" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.009" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.024" />
+      <geometry>
+        <sphere radius="0.009" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="thumb_distal_joint" type="revolute">
+    <parent link="thumb_middle" />
+    <child link="thumb_distal" />
+    <origin xyz="0 0 .032" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.57" velocity="2" effort="1" />
+  </joint>
+</robot>

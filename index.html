@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kapandji · 灵巧手对掌测试</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <h1 class="brand">
+        <svg
+          width="30"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.3"
+          stroke-linecap="round"
+        >
+          <path
+            d="M4 18V9m5 7V5m5 10V3m5 14V7M4 22c4 10 14 8 18 2l6-10q-5-2-9 7"
+          />
+          <circle cx="14" cy="20" r="2" fill="#1d5fbf" stroke="none" /></svg
+        >Kapandji <span>灵巧手对掌测试 · 浏览器版</span>
+      </h1>
+      <div class="flex">
+        <button id="help">测试说明</button
+        ><button class="primary" id="load">＋ 导入 URDF</button>
+      </div>
+    </header>
+    <main>
+      <section class="headline">
+        <div>
+          <div class="flex">
+            <select id="hands" aria-label="当前模型"></select
+            ><small id="meta"></small>
+          </div>
+          <div id="status" role="status">正在浏览器内计算示例动作…</div>
+        </div>
+        <div class="flex">
+          <button id="mapping">模型映射</button
+          ><select id="mode" aria-label="搜索精度">
+            <option value="quick">快速搜索</option>
+            <option value="standard" selected>标准搜索</option>
+            <option value="deep">深入搜索</option></select
+          ><button id="start" class="primary">开始评分</button>
+        </div>
+      </section>
+      <progress id="progress" max="11" hidden></progress>
+      <div class="layout">
+        <section class="scores panel">
+          <div class="between">
+            <h2>连续得分</h2>
+            <label
+              >容差
+              <select id="tol" aria-label="接触容差">
+                <option>0.1</option>
+                <option>0.5</option>
+                <option selected>1</option>
+                <option>2</option>
+                <option>5</option>
+              </select>
+              mm</label
+            >
+          </div>
+          <div class="total"><b id="score">—</b> / 10</div>
+          <p id="finding"></p>
+          <div class="labels"><span>档位与目标</span><span>间隙 mm</span></div>
+          <div id="levels"></div>
+          <button id="report" class="full">下载评分报告</button>
+        </section>
+        <section class="player panel">
+          <div class="between">
+            <h2 id="target">动作预览</h2>
+            <div class="flex">
+              <button id="near">特写</button><button id="reset">复位</button>
+            </div>
+          </div>
+          <div class="stage">
+            <canvas aria-label="三维模型，拖动旋转，滚轮缩放"></canvas>
+            <div id="legend">拖动旋转　滚轮缩放</div>
+          </div>
+          <div class="edit flex">
+            <select id="point" aria-label="标定部位">
+              <option value="target">本档目标</option>
+              <option value="thumb">拇指尖</option></select
+            ><button id="pick">重标触点</button><span id="link"></span>
+          </div>
+          <div class="controls">
+            <div class="between">
+              <button id="play" class="primary">播放</button
+              ><input
+                type="range"
+                id="time"
+                min="0"
+                max="1000"
+                value="1000"
+                aria-label="时间轴"
+              /><output id="seconds"></output>
+            </div>
+            <div class="between">
+              <label
+                >速度
+                <select id="speed">
+                  <option>0.25</option>
+                  <option>0.5</option>
+                  <option selected>1</option>
+                  <option>2</option>
+                </select>
+                ×</label
+              ><label><input type="checkbox" id="sequence" /> 连播各档</label
+              ><button id="record">录制视频</button>
+            </div>
+          </div>
+        </section>
+        <section class="angles panel">
+          <div class="between">
+            <h2>实时关节角</h2>
+            <select aria-label="关节角单位" id="unit">
+              <option value="deg">度 °</option>
+              <option value="rad">弧度 rad</option>
+            </select>
+          </div>
+          <div class="labels">
+            <span>关节名与限位</span><span>当前角度</span>
+          </div>
+          <div id="angles"></div>
+          <p id="jointInfo"></p>
+          <button class="full primary" id="export">下载关节轨迹</button>
+        </section>
+      </div>
+      <footer><a href="https://github.com/cheng9911/Kapandji-URDF" target="_blank" rel="noopener">GitHub · English / 中文</a>
+        <span>浏览器近似求解 · 模型留在当前设备 · 请用本地版复核</span
+        ><a href="./open_five.urdf" download>下载示例 URDF</a>
+      </footer>
+    </main>
+    <dialog id="imports">
+      <form method="dialog">
+        <h2>导入灵巧手</h2>
+        <button>关闭</button>
+      </form>
+      <p>
+        选择完整模型目录或 ZIP，保留 URDF
+        到网格的相对路径。只含基础几何体时可直接选 URDF。文件由浏览器读取，不会上传。
+      </p>
+      <div id="drop">
+        <div class="flex">
+          <button id="choose" class="primary">选择 URDF / ZIP</button
+          ><button id="dir">选择目录</button>
+        </div>
+        或拖入 ZIP、URDF 和网格文件
+      </div>
+      <input
+        id="files"
+        type="file"
+        accept=".urdf,.zip,.stl,.glb,.obj"
+        multiple
+        hidden
+      /><input id="folder" type="file" webkitdirectory multiple hidden />
+      <p>支持 STL、OBJ、内嵌 GLB 和基础几何体，合计不超过 240 MiB。</p>
+      <div id="map" hidden>
+        <label>模型文件<select id="entry"></select></label>
+        <div id="fields"></div>
+        <p>
+          按拇指、食指、中指、无名指、小指顺序指定含几何的末节。确认后请检查掌侧与各档标记。
+        </p>
+        <button class="primary full" id="show">载入并预览</button>
+      </div>
+      <p class="error"></p>
+    </dialog>
+    <dialog id="guide">
+      <form method="dialog">
+        <h2>如何测试</h2>
+        <button>关闭</button>
+      </form>
+      <p>
+        导入五指 URDF
+        后检查手掌和末节映射。切换各档查看蓝点，选择“重标触点”后点击对应外壳。修改触点会清除当前评分。
+      </p>
+      <p>
+        每档从张开位求解。拇指尖半径 10 mm、目标半径 8 mm
+        范围内的表面间隙小于等于容差，且路径通过离散碰撞检查时，该档通过。连续计分从第
+        1 档开始，跳档不增加分数。
+      </p>
+      <p>
+        自动定位依赖零位和形状，缺失的指节及掌纹只能近似。浏览器版用独立的近似逆运动学和三角网格相交检查，结果可能与本地 Python 版不同。无路径表示本次未找到可用解。
+      </p>
+      <p>
+        播放和轨迹使用相同的分段平滑插值。点击录制视频可在完成后预览或下载。连播会在档位之间先回到初始姿态。
+      </p>
+      <a
+        href="https://github.com/thinkexist1989/HandLab-Kapandji"
+        target="_blank"
+        rel="noreferrer"
+        >原始分档说明 ↗</a
+      >
+    </dialog>
+    <dialog id="download">
+      <form method="dialog">
+        <h2>导出关节轨迹</h2>
+        <button>关闭</button>
+      </form>
+      <div class="options">
+        <label
+          >范围<select id="scope">
+            <option value="current">当前档 · 单程</option>
+            <option value="all">全部通过档 · 每档往返</option>
+          </select></label
+        >
+        <label
+          >角度单位<select id="units">
+            <option value="rad">弧度 rad</option>
+            <option value="deg">度 °</option>
+          </select></label
+        ><label
+          >采样率 Hz<input
+            type="number"
+            id="hz"
+            min="1"
+            max="500"
+            step="1"
+            value="50" /></label
+        ><label
+          >单程秒数<input
+            type="number"
+            id="duration"
+            min="0.5"
+            max="60"
+            step="0.1"
+            value="3"
+        /></label>
+      </div>
+      <label
+        >关节集合<select id="subset">
+          <option value="free">独立关节 · 可标定</option>
+          <option value="full">全部关节 · URDF 原值</option>
+        </select></label
+      >
+      <details id="calib">
+        <summary>控制器通道顺序、方向与零位</summary>
+        <p>
+          输出值 = 方向 × URDF 角度 + 零位偏移。偏移始终填写度，导出时统一转换。
+        </p>
+        <div id="offsets"></div>
+      </details>
+      <p id="estimate"></p>
+      <p>
+        导出用于控制器适配。请对照硬件确认通道、单位、零位、减速比、耦合与速度限制。软件不会连接或直接驱动真机。
+      </p>
+      <div class="flex">
+        <button id="csv" class="primary">下载 CSV</button
+        ><button id="json">下载 JSON</button>
+      </div>
+      <p class="error"></p>
+    </dialog>
+    <dialog id="video">
+      <form method="dialog">
+        <h2>视频回放</h2>
+        <button>关闭</button>
+      </form>
+      <video controls playsinline></video><a id="save" download>下载视频</a>
+    </dialog>
+    
+    <script type="module" src="./studio.js"></script>
+  </body>
+</html>
