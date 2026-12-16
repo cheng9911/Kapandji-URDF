@@ -1,3 +1,4 @@
+import { replayHand } from "./replay.js";
 const T = window.THREE;
 const vec = (a) => new T.Vector3(...a);
 const decode = (s, Type) =>
@@ -24,6 +25,7 @@ export function viewport(canvas, pick) {
     markers = [],
     line,
     group,
+    replay,
     handCenter,
     diameter;
   let zoom = 1,
@@ -46,7 +48,9 @@ export function viewport(canvas, pick) {
     model = data;
     group = new T.Group();
     scene.add(group);
-    for (const n of model.nodes) {
+    replay = model.replay ? replayHand(T, group, model) : null;
+    if (replay) replay(3, 0);
+    for (const n of model.nodes || []) {
       const o = new T.Group();
       links.set(n.name, o);
       if (n.t) o.position.fromArray(n.t);
@@ -114,7 +118,13 @@ export function viewport(canvas, pick) {
         .multiply(new T.Quaternion().setFromAxisAngle(j.axis, q[j.index]));
     group.updateMatrixWorld(true);
   }
-  function update(q, k, row) {
+  function update(q, k, row, t) {
+    if (replay) {
+      replay(k, t, markers);
+      line.geometry.setFromPoints(markers.map((o) => o.position));
+      draw();
+      return;
+    }
     move(q);
     for (const mesh of items)
       mesh.material.color.set(

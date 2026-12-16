@@ -6,11 +6,20 @@
 
 Test thumb opposition on a five-finger robot hand. Import a URDF with its meshes, check the landmarks, and inspect the surface gap at each of 11 poses. Replay the motion in 3D, watch joint angles change, record video, and export sampled joint trajectories.
 
-![Open Five showing thumb-to-index opposition, the score and live joint angles](docs/preview.png)
+![Shadow evaluation showing thumb-to-index opposition, the score and live joint angles](docs/preview.png)
+
+## Built-in evaluations
+
+| Right hand | Score at 1 mm | First missed level | Independent / total joints |
+| --- | --- | --- | --- |
+| [Shadow](https://cheng9911.github.io/Kapandji-URDF/#shadow) | 8/10 | 9 · 4.64 mm | 22 / 22 |
+| [L20](https://cheng9911.github.io/Kapandji-URDF/#l20) | 8/10 | 9 · 8.46 mm | 16 / 21 |
+
+These are saved Python standard-search results. Select any level to replay the motion, inspect angles or export a report or trajectory. Changing the tolerance updates both scores without rerunning the search. The simplified 3D hands use sampled positions for display only. Scores and angles come from the original evaluations. To change landmarks or rerun a search, import your own model.
 
 ## Try it in your browser
 
-Open the web app in desktop Chrome. No installation or sign-in is required. The interface is in Chinese. Start with **Open Five** or click **导入 URDF** to load your hand. For a hand with meshes, we recommend a ZIP that preserves the directory tree. Click **开始评分** to evaluate it. Your model stays on your device.
+Open the web app in desktop Chrome. No installation or sign-in is required. The interface is in Chinese. The app opens on the **Shadow** review. Choose **L20** to compare, **Open Five** for an editable demo, or click **导入 URDF** to load your hand. For a hand with meshes, we recommend a ZIP that preserves the directory tree. Click **开始评分** to evaluate it. Your model stays on your device.
 
 | Edition | How it evaluates the hand |
 | --- | --- |

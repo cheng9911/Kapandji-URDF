@@ -106,6 +106,18 @@ function select(item) {
   stop();
   data = item;
   model = data.model;
+  $("#hands").value = hands.indexOf(item);
+  if (model.replay) {
+    const anchor = "#" + item.name.toLowerCase();
+    if (location.hash !== anchor) history.replaceState(null, "", anchor);
+  } else if (/^#(shadow|l20)$/i.test(location.hash)) {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  $("#search").hidden = !!model.replay;
+  $("#presets").hidden = !model.replay;
+  $("#pick").hidden = $("#point").hidden = !!model.replay;
+  if (model.replay) $("#point").value = "target";
+  if (data.mode) $("#mode").value = data.mode;
   rows = data.result?.rows;
   k = rows ? 3 : 1;
   t = rows ? 1 : 0;
@@ -157,7 +169,9 @@ function select(item) {
   );
   view.open(model);
   refresh();
-  if (model.clashes.length)
+  if (model.replay)
+    status("Python 标准搜索 · 简化外观回放。导入原模型可重新评分。");
+  else if (model.clashes.length)
     status("初始网格相交，请检查 " + model.clashes[0].join(" / "), true);
   else
     status(
@@ -168,6 +182,13 @@ function select(item) {
 }
 function refresh() {
   const ready = !!rows;
+  for (const btn of document.querySelectorAll("[data-preset]")) {
+    const entry = hands[Number(btn.dataset.preset)];
+    btn.setAttribute("aria-pressed", String(data === entry));
+    const badge = btn.querySelector("b");
+    if (badge && entry.result)
+      badge.textContent = score(entry.result.rows, tol()) + "/10";
+  }
   $("#score").textContent = ready ? score(rows, tol()) : "—";
   const total = ready ? score(rows, tol()) : 0;
   $("#finding").textContent = !ready
@@ -209,8 +230,9 @@ function refresh() {
     }),
   );
   $("#target").textContent = "第 " + k + " 档 · " + names[k];
-  $("#link").textContent =
-    model.points[val("#point") === "thumb" ? "thumb" : k].link;
+  $("#link").textContent = model.replay
+    ? "3D 示意图 · 末态间隙 " + gapText(row().gap) + " mm"
+    : model.points[val("#point") === "thumb" ? "thumb" : k].link;
   $("#report").disabled = !ready;
   for (const id of ["#play", "#time", "#record", "#export"])
     $(id).disabled = !row()?.end;
@@ -223,7 +245,7 @@ function refresh() {
 }
 function paint() {
   const q = pose(model, row(), t);
-  view.update(q, k, row());
+  view.update(q, k, row(), t);
   $("#time").value = Math.round(t * 1000);
   $("#seconds").textContent = (t * 3).toFixed(2) + " / 3 s";
   const degree = val("#unit") === "deg",
@@ -335,7 +357,11 @@ function compose() {
   ctx.fillStyle = "#15191f";
   ctx.font = "600 24px Geist, sans-serif";
   ctx.fillText(
-    data.name + "   /   Kapandji " + score(rows, tol()) + " / 10",
+    data.name +
+      (model.replay ? " · 3D 示意" : "") +
+      "   /   Kapandji " +
+      score(rows, tol()) +
+      " / 10",
     32,
     40,
     885,
@@ -398,7 +424,7 @@ function lock(flag) {
     "header button,main button, main input,main select",
   ))
     node.disabled = flag;
-  if (!flag) refresh();
+  if (!flag && model) refresh();
 }
 $("#video").onclose = () => $("video").pause();
 $("#play").onclick = play;
@@ -416,25 +442,27 @@ $("#sequence").onchange = () => {
   stop();
   refresh();
 };
-$("#hands").onchange = act(async () => {
-  const i = Number(val("#hands"));
+async function choose(i) {
   stop();
   if (!hands[i].model) {
     lock(true);
-    status("正在读取本机模型…");
+    status("正在载入模型…");
     try {
-      const item = await fetch("/library/" + hands[i].id).then((r) => r.json());
+      const item = await readHand(hands[i]);
       if (item.error) throw Error(item.error);
       hands[i] = item;
     } catch (err) {
-      $("#hands").value = hands.indexOf(data);
+      $("#hands").value = data ? hands.indexOf(data) : 2;
       throw err;
     } finally {
       lock(false);
     }
   }
   select(hands[i]);
-});
+}
+$("#hands").onchange = act(() => choose(Number(val("#hands"))));
+for (const btn of document.querySelectorAll("[data-preset]"))
+  btn.onclick = act(() => choose(Number(btn.dataset.preset)));
 $("#point").onchange = refresh;
 $("#pick").onclick = () => {
   stop();
@@ -451,7 +479,8 @@ $("#report").onclick = () =>
         sha: model.sha,
         config: data.cfg,
         mode: data.mode || "standard",
-        solver: window.kapandjiBrowser ? "browser" : "python",
+        solver: model.replay || !window.kapandjiBrowser ? "python" : "browser",
+        precomputed: !!model.replay,
         points: model.points,
         joints: model.joints,
         home: model.home,
@@ -666,26 +695,64 @@ for (const ext of ["csv", "json"])
       ext === "csv" ? "text/csv" : "application/json",
     );
   });
-lock(true);
-(window.kapandjiBrowser
-  ? window.kapandjiBrowser.demo()
-  : fetch("/demo").then((r) => r.json())
-)
-  .then((item) => {
-    if (item.error) throw Error(item.error);
-    load(item);
-    lock(false);
-    if (window.kapandjiBrowser) return;
+function register(item, label) {
+  $("#hands").add(new Option(label, hands.length));
+  hands.push(item);
+}
+async function readHand(entry) {
+  if (entry.demo && window.kapandjiBrowser) {
+    const item = await window.kapandjiBrowser.demo();
+    item.name = entry.name;
+    return item;
+  }
+  const path = entry.preset
+    ? (window.kapandjiBrowser ? "./" : "/static/") +
+      "reviews/" +
+      entry.name +
+      ".json"
+    : entry.demo
+      ? "/demo"
+      : "/library/" + entry.id;
+  const res = await fetch(path);
+  if (!res.ok) throw Error("未能加载 " + entry.name + "，请重试。");
+  const item = await res.json();
+  item.name = entry.name;
+  return item;
+}
+async function init() {
+  register({ name: "Shadow", preset: true }, "Shadow · 测评");
+  register({ name: "L20", preset: true }, "L20 · 测评");
+  register({ name: "Open Five", demo: true }, "Open Five · 示例");
+  const preferred = location.hash.toLowerCase() === "#l20" ? 1 : 0;
+  const other = 1 - preferred;
+  const preload = readHand(hands[other]).catch(() => null);
+  try {
+    await choose(preferred);
+  } catch {
+    await choose(2);
+  }
+  if (!window.kapandjiBrowser) {
     fetch("/library")
       .then((r) => r.json())
-      .then((list) =>
-        list.forEach((saved) => {
-          $("#hands").add(new Option(saved.name, hands.length));
-          hands.push(saved);
-        }),
-      );
-  })
-  .catch((e) => {
-    fail(e);
-    $("#load").disabled = false;
-  });
+      .then((list) => {
+        list.forEach((saved) => register(saved, saved.name + " · 本机"));
+      })
+      .catch(() => {});
+  }
+  const second = await preload;
+  if (second && !hands[other].model) {
+    hands[other] = second;
+    if (model.replay) refresh();
+  }
+}
+window.addEventListener(
+  "hashchange",
+  act(() => {
+    if (!$("#hands").disabled && /^#(shadow|l20)$/i.test(location.hash))
+      return choose(location.hash.toLowerCase() === "#l20" ? 1 : 0);
+  }),
+);
+init().catch((e) => {
+  fail(e);
+  lock(false);
+});

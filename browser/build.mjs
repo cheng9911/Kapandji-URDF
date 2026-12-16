@@ -2,10 +2,13 @@ import { build } from "esbuild";
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 const emit = (p, body) => writeFileSync("dist/" + p, body);
 mkdirSync("dist/vendor", { recursive: true });
+mkdirSync("dist/reviews", { recursive: true });
 const copy = (a, b) => copyFileSync(a, "dist/" + b);
 copy("browser/space.md", "README.md");
 for (const name of [
   "style.css",
+  "reviews/Shadow.json",
+  "reviews/L20.json",
   "vendor/geist.woff2",
   "vendor/geist.LICENSE.txt",
   "vendor/three.LICENSE.txt",
@@ -26,7 +29,6 @@ const html = readFileSync("static/index.html", "utf8")
     "几何可达性估计 · 0 档仅作参考 · 未验证动力学与真机控制",
     "浏览器近似求解 · 模型留在当前设备 · 请用本地版复核",
   )
-  .replace("正在加载示例模型…", "正在浏览器内计算示例动作…")
   .replace(
     "<footer>",
     '<footer><a href="https://github.com/cheng9911/Kapandji-URDF" target="_blank" rel="noopener">GitHub · English / 中文</a>',

@@ -15,6 +15,11 @@ with TemporaryDirectory() as d, sync_playwright() as pw:
     errors = []
     p.on("pageerror", lambda e: errors.append(e))
     p.goto("http://127.0.0.1:8769/")
+    expect(p.locator("#score")).to_have_text("8")
+    expect(p.locator("#angles .joint")).to_have_count(22)
+    p.click('[data-preset="1"]')
+    expect(p.locator("#angles .joint")).to_have_count(21)
+    p.click('[data-preset="2"]')
     expect(p.locator("#score")).to_have_text("5")
     p.click("#load")
     p.locator("#files").set_input_files("examples/open_five.urdf")
